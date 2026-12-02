@@ -38,6 +38,7 @@ jobs:
       - name: Build web
         env:
           VITE_API_BASE_URL: /api
+          VITE_CONTACT_URL: ${{ vars.CONTACT_URL }}
         run: |
           pnpm --filter @carbon-glint/web run build
           cp -r apps/web/dist release/web

@@ -5,7 +5,6 @@ import Container from '@mui/material/Container';
 import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { Link as RouterLink } from 'react-router';
 import type { LandingVariantProps } from '../landingTypes';
 import { motion, revealX } from '../motion';
 import { ImportValidation } from '../parts/ExtraParts';
@@ -150,8 +149,7 @@ export function NatureLanding(props: LandingVariantProps) {
                   </Typography>
                   <Stack direction="column" spacing={1.5} sx={{ alignItems: 'flex-start' }}>
                     <Button
-                      component={RouterLink}
-                      to={cta.to}
+                      {...cta}
                       variant="contained"
                       color="secondary"
                       size="large"
@@ -163,27 +161,7 @@ export function NatureLanding(props: LandingVariantProps) {
                         whiteSpace: 'nowrap',
                         fontSize: { lg: 17 },
                       }}
-                    >
-                      {cta.label}
-                    </Button>
-                    {!props.isSignedIn && (
-                      <Button
-                        component={RouterLink}
-                        to="/login"
-                        size="large"
-                        variant="outlined"
-                        color="inherit"
-                        sx={{
-                          px: { xs: 3, lg: 4 },
-                          py: { xs: 1.3, lg: 1.6 },
-                          borderRadius: 8,
-                          whiteSpace: 'nowrap',
-                          fontSize: { lg: 17 },
-                        }}
-                      >
-                        I already have an account
-                      </Button>
-                    )}
+                    />
                   </Stack>
                 </Stack>
               </Grid>

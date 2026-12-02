@@ -44,6 +44,8 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
+          build-args: |
+            VITE_CONTACT_URL=${{ vars.CONTACT_URL }}
           file: apps/${{ matrix.image }}/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true

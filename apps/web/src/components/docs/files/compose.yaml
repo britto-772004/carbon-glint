@@ -1,0 +1,84 @@
+# Carbon Glint, run from the published Docker Hub images.
+name: carbon-glint
+
+x-api: &api
+  image: swsai2026/carbon-glint-api:latest
+  platform: linux/amd64
+  env_file: .env
+  volumes:
+    - files:/data
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg18-bookworm
+    environment:
+      POSTGRES_USER: carbon
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: carbon_glint
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U carbon -d carbon_glint']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:8.6-alpine
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # Local inbox: catches every email the app sends. Open http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.34
+    ports:
+      - '8025:8025'
+    restart: unless-stopped
+
+  # Runs once: creates the tables, loads emission factors, creates the super admin.
+  setup:
+    <<: *api
+    command: ['node', 'dist/setup.js']
+    restart: 'no'
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  api:
+    <<: *api
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+  # Background jobs: factor matching, reports, emails.
+  worker:
+    <<: *api
+    command: ['node', '--enable-source-maps', 'dist/worker.js']
+    healthcheck:
+      disable: true
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+  web:
+    image: swsai2026/carbon-glint-web:latest
+    platform: linux/amd64
+    ports:
+      - '${HTTP_PORT:-8080}:80'
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  files:

@@ -12,6 +12,9 @@ COPY tsconfig.base.json ./
 COPY packages packages
 COPY apps/web apps/web
 ENV VITE_API_BASE_URL=/api
+# URL of the book-a-demo email service (apps/contact), e.g. a Lambda Function URL.
+ARG VITE_CONTACT_URL
+ENV VITE_CONTACT_URL=$VITE_CONTACT_URL
 RUN pnpm --filter @carbon-glint/api-spec --filter @carbon-glint/sdk run generate \
  && pnpm --filter @carbon-glint/web exec vite build
 

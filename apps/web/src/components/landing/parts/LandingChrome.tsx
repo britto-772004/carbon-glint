@@ -29,24 +29,27 @@ export type FooterLayout = 'classic' | 'centered' | 'columns' | 'bar' | 'stateme
 
 type FooterProps = LandingVariantProps & { tone?: Tone; links?: NavLink[]; layout?: FooterLayout };
 
-function AccountLinks({ isSignedIn, appPath, color, row }: LandingVariantProps & { color: string; row?: boolean }) {
-  const items = isSignedIn ? (
-    <Link component={RouterLink} to={appPath} color={color} underline="hover">
-      Open workspace
-    </Link>
-  ) : (
-    <>
-      <Link component={RouterLink} to="/login" color={color} underline="hover">
-        Sign in
-      </Link>
-      <Link component={RouterLink} to="/signup" color={color} underline="hover">
-        Create an account
-      </Link>
-    </>
-  );
+function AccountLinks({
+  isSignedIn,
+  appPath,
+  onBookDemo,
+  color,
+  row,
+}: LandingVariantProps & { color: string; row?: boolean }) {
   return (
-    <Stack direction={row ? 'row' : 'column'} spacing={row ? 3 : 1}>
-      {items}
+    <Stack direction={row ? 'row' : 'column'} spacing={row ? 3 : 1} sx={{ alignItems: 'flex-start' }}>
+      {isSignedIn ? (
+        <Link component={RouterLink} to={appPath} color={color} underline="hover">
+          Open workspace
+        </Link>
+      ) : (
+        <Link component="button" type="button" onClick={onBookDemo} color={color} underline="hover" variant="body1">
+          Book a demo
+        </Link>
+      )}
+      <Link component={RouterLink} to="/docs" color={color} underline="hover">
+        Docs
+      </Link>
     </Stack>
   );
 }
@@ -67,6 +70,7 @@ function SectionLinks({ links, color, row }: { links: NavLink[]; color: string; 
 export function LandingFooter({
   isSignedIn,
   appPath,
+  onBookDemo,
   tone = 'light',
   links = NAV_LINKS,
   layout = 'classic',
@@ -79,7 +83,7 @@ export function LandingFooter({
       © {new Date().getFullYear()} Carbon Glint. All rights reserved.
     </Typography>
   );
-  const account = { isSignedIn, appPath };
+  const account = { isSignedIn, appPath, onBookDemo };
 
   let body;
   if (layout === 'centered') {
@@ -100,14 +104,7 @@ export function LandingFooter({
             <Typography color={color} sx={{ maxWidth: 340 }}>
               Follow every tonne of CO₂e from spreadsheet to regulator.
             </Typography>
-            <Button
-              component={RouterLink}
-              to={isSignedIn ? appPath : '/signup'}
-              variant="outlined"
-              endIcon={<ArrowForward />}
-            >
-              {isSignedIn ? 'Open workspace' : 'Start for free'}
-            </Button>
+            <Button {...primaryCta(account)} variant="outlined" endIcon={<ArrowForward />} />
             {copyright}
           </Stack>
         </Grid>
@@ -318,11 +315,12 @@ export function SectionHeading({
 export function CtaBanner({
   isSignedIn,
   appPath,
+  onBookDemo,
   title,
   decoration,
   flat = false,
 }: LandingVariantProps & { title?: string; decoration?: ReactNode; flat?: boolean }) {
-  const cta = primaryCta({ isSignedIn, appPath });
+  const cta = primaryCta({ isSignedIn, appPath, onBookDemo });
   return (
     <Box component="section">
       <Container maxWidth="lg" sx={{ py: { xs: 8, md: 10 } }}>
@@ -351,12 +349,11 @@ export function CtaBanner({
               {title ?? 'Ready to measure what matters?'}
             </Typography>
             <Typography sx={{ opacity: 0.9, mt: 1, fontSize: 17 }}>
-              Set up your organisation and upload your first activity file today.
+              See how your activity files become an audit-ready emissions report.
             </Typography>
           </Box>
           <Button
-            component={RouterLink}
-            to={cta.to}
+            {...cta}
             size="large"
             variant="contained"
             color="inherit"
@@ -370,9 +367,7 @@ export function CtaBanner({
               bgcolor: 'background.paper',
               color: 'primary.main',
             }}
-          >
-            {isSignedIn ? 'Open workspace' : 'Get started'}
-          </Button>
+          />
         </Stack>
       </Container>
     </Box>

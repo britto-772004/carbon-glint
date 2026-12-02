@@ -10,6 +10,7 @@ import { BrandMark } from '../../common/BrandMark';
 import { NAV_LINKS } from '../landingContent';
 import type { LandingVariantProps } from '../landingTypes';
 import type { NavLink } from './LandingChrome';
+import { primaryCta } from './landingStyles';
 
 const FADE = '0.4s cubic-bezier(0.4, 0, 0.2, 1)';
 
@@ -21,6 +22,7 @@ const FADE = '0.4s cubic-bezier(0.4, 0, 0.2, 1)';
 export function FloatingHeader({
   isSignedIn,
   appPath,
+  onBookDemo,
   isScrolled = false,
   links = NAV_LINKS,
 }: LandingVariantProps & { links?: NavLink[] }) {
@@ -28,8 +30,9 @@ export function FloatingHeader({
   const cta = {
     bgcolor: isScrolled ? 'primary.main' : 'secondary.main',
     borderRadius: 8,
-    fontSize: 16,
-    px: 3,
+    px: { xs: 1.25, sm: 3 },
+    whiteSpace: 'nowrap',
+    fontSize: { xs: 14, sm: 16 },
     transition: `background-color ${FADE}`,
   };
   return (
@@ -39,14 +42,14 @@ export function FloatingHeader({
       elevation={0}
       sx={{ bgcolor: 'transparent', backgroundImage: 'none', pointerEvents: 'none' }}
     >
-      <Container maxWidth="lg" sx={{ pt: 1.5 }}>
+      <Container maxWidth="lg" sx={{ pt: 1.5, px: { xs: 1, sm: 3 } }}>
         <Toolbar
           disableGutters
           sx={{
             pointerEvents: 'auto',
             minHeight: { xs: 60, md: 78 },
-            gap: 2,
-            px: { xs: 2, md: 3 },
+            gap: { xs: 1, sm: 2 },
+            px: { xs: 1, sm: 2, md: 3 },
             borderRadius: 8,
             border: 1,
             borderColor: isScrolled ? 'divider' : 'transparent',
@@ -55,11 +58,17 @@ export function FloatingHeader({
             transition: `background-color ${FADE}, border-color ${FADE}, box-shadow ${FADE}`,
           }}
         >
-          <Link component={RouterLink} to="/" underline="none" aria-label="Carbon Glint home">
+          <Link
+            component={RouterLink}
+            to="/"
+            underline="none"
+            aria-label="Carbon Glint home"
+            sx={{ '& svg': { width: { xs: 30, sm: 40 }, height: { xs: 30, sm: 40 } } }}
+          >
             <BrandMark
               size={40}
               fontSize={26}
-              textSx={text}
+              textSx={{ ...text, whiteSpace: 'nowrap', fontSize: { xs: 16, sm: 26 } }}
               accentSx={{ color: isScrolled ? 'primary.main' : 'secondary.light', transition: `color ${FADE}` }}
             />
           </Link>
@@ -82,26 +91,18 @@ export function FloatingHeader({
             ))}
           </Stack>
           <Box sx={{ flex: { xs: 1, md: 0 } }} />
-          {isSignedIn ? (
-            <Button component={RouterLink} to={appPath} variant="contained" size="large" sx={cta}>
-              Open workspace
+          <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
+            <Button
+              component={RouterLink}
+              to="/docs"
+              color="inherit"
+              size="large"
+              sx={{ ...text, fontWeight: 700, fontSize: { xs: 14, sm: 16 }, minWidth: 0, px: { xs: 0.75, sm: 2 } }}
+            >
+              Docs
             </Button>
-          ) : (
-            <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
-              <Button
-                component={RouterLink}
-                to="/login"
-                color="inherit"
-                size="large"
-                sx={{ ...text, fontWeight: 700, fontSize: 16, '@media (max-width: 399.95px)': { display: 'none' } }}
-              >
-                Sign in
-              </Button>
-              <Button component={RouterLink} to="/signup" variant="contained" size="large" sx={cta}>
-                Get started
-              </Button>
-            </Stack>
-          )}
+            <Button {...primaryCta({ isSignedIn, appPath, onBookDemo })} variant="contained" size="large" sx={cta} />
+          </Stack>
         </Toolbar>
       </Container>
     </AppBar>

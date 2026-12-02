@@ -1,18 +1,18 @@
 import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../../test/render';
 import { LandingPage } from './LandingPage';
 
 describe('LandingPage', () => {
-  it('invites signed-out visitors to sign up or sign in', () => {
-    renderWithProviders(<LandingPage isSignedIn={false} appPath="/login" />);
-    expect(screen.getByRole('heading', { level: 1, name: /Every tonne has a/ })).toBeInTheDocument();
+  it('offers signed-out visitors a demo booking and the docs, with no sign-in or sign-up buttons', async () => {
+    const onBookDemo = vi.fn();
+    const { user } = renderWithProviders(<LandingPage isSignedIn={false} appPath="/login" onBookDemo={onBookDemo} />);
     const header = screen.getByRole('banner');
-    expect(within(header).getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
-    expect(within(header).getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/signup');
-    expect(screen.getAllByRole('link', { name: 'Start with your work email' })[0]).toHaveAttribute('href', '/signup');
-    expect(screen.getByRole('link', { name: 'I already have an account' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Open workspace' })).not.toBeInTheDocument();
+    await user.click(within(header).getByRole('button', { name: 'Book a demo' }));
+    expect(onBookDemo).toHaveBeenCalled();
+    expect(within(header).getByRole('link', { name: 'Docs' })).toHaveAttribute('href', '/docs');
+    for (const name of ['Sign in', 'Get started', 'Start with your work email', 'I already have an account'])
+      expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
   });
 
   it('sends signed-in users straight to their workspace', () => {
@@ -20,8 +20,7 @@ describe('LandingPage', () => {
     const links = screen.getAllByRole('link', { name: 'Open workspace' });
     expect(links.length).toBeGreaterThan(0);
     links.forEach((l) => expect(l).toHaveAttribute('href', '/app/dashboard'));
-    expect(screen.queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'I already have an account' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Book a demo' })).not.toBeInTheDocument();
   });
 
   it('explains the flow in order', () => {

@@ -33,6 +33,7 @@ const DashboardContainer = lazy(() =>
 const ReportsContainer = lazy(() =>
   import('./containers/reports/ReportsContainer').then((m) => ({ default: m.ReportsContainer })),
 );
+const DocsContainer = lazy(() => import('./containers/DocsContainer').then((m) => ({ default: m.DocsContainer })));
 const AssistantContainer = lazy(() =>
   import('./containers/assistant/AssistantContainer').then((m) => ({ default: m.AssistantContainer })),
 );
@@ -41,6 +42,7 @@ const page = (node: ReactNode) => <Suspense fallback={<FullPageLoader />}>{node}
 /** All routes (used by the browser router and by tests via createMemoryRouter). */
 export const routes: RouteObject[] = [
   { path: '/', element: <LandingContainer /> },
+  { path: '/docs/:section?', element: page(<DocsContainer />) },
   {
     element: <RequireSession gate="guest" />,
     children: [

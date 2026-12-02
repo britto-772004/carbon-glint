@@ -1,12 +1,16 @@
+import { BookDemoDialog, type BookDemoDialogProps } from './BookDemoDialog';
+import type { LandingVariantProps } from './landingTypes';
 import { NatureLanding } from './variants/NatureLanding';
 
-export interface LandingPageProps {
-  isSignedIn: boolean;
-  appPath: string;
-  /** True once the page has scrolled a little (the header changes from transparent to a white pill). */
-  isScrolled?: boolean;
+export interface LandingPageProps extends LandingVariantProps {
+  demoDialog?: BookDemoDialogProps;
 }
 
-export function LandingPage({ isSignedIn, appPath, isScrolled }: LandingPageProps) {
-  return <NatureLanding isSignedIn={isSignedIn} appPath={appPath} isScrolled={isScrolled} />;
+export function LandingPage({ demoDialog, ...props }: LandingPageProps) {
+  return (
+    <>
+      <NatureLanding {...props} />
+      {demoDialog && <BookDemoDialog {...demoDialog} />}
+    </>
+  );
 }
